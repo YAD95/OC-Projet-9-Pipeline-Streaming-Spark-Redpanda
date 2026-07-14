@@ -1,0 +1,102 @@
+name: projet2029-tickets
+
+networks:
+  ticket_network:
+    driver: bridge
+
+volumes:
+  redpanda_data:
+
+services:
+
+  # 1 configuration du  serveur Redpanda 
+  redpanda:
+    build:
+      context: .
+      dockerfile: Dockerfile.redpanda
+    container_name: redpanda
+    command:
+      - redpanda
+      - start
+      - --mode dev-container
+      - --smp 1
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --rpc-addr redpanda:33145
+      - --advertise-rpc-addr redpanda:33145
+    networks:
+      - ticket_network
+    ports:
+      - "19092:19092"   
+      - "9644:9644"      
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  # 2 Création automatique du topic "client_tickets" (s'exécute une fois puis s'arrête)
+  redpanda-topic-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.redpanda
+    container_name: redpanda_topic_init
+    networks:
+      - ticket_network
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["bash", "-c", "rpk topic create client_tickets --brokers redpanda:9092 || true"]
+    restart: "no"
+
+  # 3 Le générateur de tickets (producer.py)
+  producer:
+    build:
+      context: .
+      dockerfile: Dockerfile.producer
+    container_name: ticket_producer
+    networks:
+      - ticket_network
+    depends_on:
+      redpanda-topic-init:
+        condition: service_completed_successfully
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=redpanda:9092
+    restart: on-failure
+
+  # 4 Le traitement PySpark (consumer_spark.py)
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile.consumer
+    container_name: ticket_consumer
+    networks:
+      - ticket_network
+    depends_on:
+      redpanda-topic-init:
+        condition: service_completed_successfully
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=redpanda:9092
+    volumes:
+      # Ces 3 dossiers apparaîtront directement dans ton dossier choisis
+      # à côté de ce docker-compose.yml, même si le traitement se fait DANS le conteneur
+      - ./export_tickets_parquet:/app/export_tickets_parquet
+      - ./export_insights_json:/app/export_insights_json
+      - ./checkpoints:/app/checkpoints
+    restart: on-failure
+
+# 5 L'interface web de Rredpanda 
+  console:
+    image: redpandadata/console:latest
+    container_name: redpanda_console
+    networks:
+      - ticket_network
+    ports:
+      - "8080:8080"
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+    depends_on:
+      - redpanda

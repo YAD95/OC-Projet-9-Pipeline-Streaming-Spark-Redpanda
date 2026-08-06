@@ -100,3 +100,7 @@ Une fois lancé :
 - **Mémoire** : la session Spark est configurée avec une allocation mémoire dédiée pour le driver et l'executor plutôt que de laisser les valeurs par défaut.
 - **Résilience** : les erreurs (par exemple une coupure de connexion à Redpanda) sont interceptées pour éviter un arrêt brutal du pipeline, et chaque flux dispose de son propre point de reprise (checkpoint).
 - **Portabilité** : l'adresse de Redpanda n'est jamais écrite en dur dans le code — elle est lue depuis une variable d'environnement, ce qui permet au même code de fonctionner aussi bien en local qu'en conteneur.
+
+## --- 👤 Auteur---
+YAD95 
+Projet réalisé dans le cadre de la formation **Data Engineer** — OpenClassrooms  

@@ -1,3 +1,5 @@
+🇫🇷 Français | readme in english 👉 [🇬🇧 English](README.en.md)
+
 # Pipeline temps réel de tickets clients — Redpanda & PySpark
 
 POC réalisé pour InduTech dans le cadre d'un projet de gestion de tickets clients en temps réel. L'idée de départ : simuler un flux continu de demandes clients (support, facturation, réclamations...), le faire transiter par Redpanda, puis le traiter avec PySpark pour en tirer des statistiques exploitables, le tout packagé dans des conteneurs Docker pour que ça tourne n'importe où sans installation manuelle.

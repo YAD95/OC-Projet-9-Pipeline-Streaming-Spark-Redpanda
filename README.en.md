@@ -104,5 +104,5 @@ Once running:
 - **Portability**: the Redpanda address is never hardcoded — it's read from an environment variable, so the same code works both locally and in a container.
 
 ## --- 👤 Author ---
-YAD95
+YILMAZ - AD
 Project completed as part of the **Data Engineer** training program — OpenClassrooms

@@ -104,5 +104,5 @@ Une fois lancé :
 - **Portabilité** : l'adresse de Redpanda n'est jamais écrite en dur dans le code — elle est lue depuis une variable d'environnement, ce qui permet au même code de fonctionner aussi bien en local qu'en conteneur.
 
 ## --- 👤 Auteur---
-YAD95 
+YILMAZ - AD 
 Projet réalisé dans le cadre de la formation **Data Engineer** — OpenClassrooms  
